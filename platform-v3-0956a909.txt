@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>الدكتور في الفيزياء</title>
+<style>
+  :root{
+    --ink:#e9f0fb;
+    --muted:#8ea2c4;
+    --line:rgba(255,255,255,.10);
+    --accent:#5eead4;
+    --accent2:#38bdf8;
+    --err:#fb7185;
+    --ok:#34d399;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html, body{ height:100%; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    font-family:"SF Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Helvetica Neue", Arial, sans-serif;
+    color:var(--ink);
+    background:#04060b;
+    display:flex;
+    padding:28px 18px calc(28px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
+  }
+
+  /* ============================================================
+     الخلفية — أسود مزرق هادي + إضاءة ناعمة + شبكة رقيقة
+     كله CSS. مفيش أي صور أو ملفات أو طلبات شبكة.
+     ============================================================ */
+  .bg{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background:
+      radial-gradient(980px 560px at 50% -18%, rgba(56,189,248,.16), transparent 62%),
+      radial-gradient(760px 520px at 98% 104%, rgba(99,102,241,.15), transparent 62%),
+      radial-gradient(600px 460px at -10% 70%, rgba(20,184,166,.10), transparent 62%),
+      radial-gradient(900px 480px at 50% 120%, rgba(56,189,248,.07), transparent 60%),
+      linear-gradient(180deg, #080d17 0%, #05080f 52%, #04060b 100%);
+  }
+  .bg::before{ /* شبكة رقيقة تتلاشى من النص */
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.032) 1px, transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask-image:radial-gradient(circle at 50% 16%, #000 0%, rgba(0,0,0,.3) 42%, transparent 66%);
+    mask-image:radial-gradient(circle at 50% 16%, #000 0%, rgba(0,0,0,.3) 42%, transparent 66%);
+  }
+  .bg::after{ /* فينييت على الأطراف */
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(130% 100% at 50% 46%, transparent 36%, rgba(0,0,0,.52) 100%);
+  }
+
+  /* ============================================================
+     رسومات الفيزياء — SVG مضمّن، خطوط رفيعة وشفافية خفيفة جدًا.
+     كلها على أطراف الشاشة (فوق الكارت وتحت الكارت) عشان متبقاش
+     ورا الكود ولا ورا الدروس.
+     ============================================================ */
+  .bgart{
+    position:fixed; inset:0; z-index:-1; pointer-events:none;
+    color:#7dd3fc;
+  }
+  .bgart svg{ position:absolute; overflow:visible; opacity:.17; }
+  .fx{
+    position:absolute;
+    font-family:Georgia, "Times New Roman", serif;
+    font-style:italic;
+    font-size:13px;
+    letter-spacing:.5px;
+    color:#7dd3fc;
+    opacity:.17;
+    white-space:nowrap;
+    direction:ltr;
+  }
+  .a-axes   { top:6px;     left:4px; }
+  .a-angle  { top:6px;     right:6px; }
+  .a-sine   { bottom:14px; left:-10px; }
+  .a-vector { bottom:10px; right:4px; }
+  .fx-1     { top:28px;    left:50%; transform:translateX(-50%); }
+  .fx-2     { bottom:26px; left:50%; transform:translateX(-50%); }
+
+  /* ============================================================
+     الكارت
+     ============================================================ */
+  .card{
+    position:relative;
+    margin:auto;            /* بيوسّط الكارت، ولو الشاشة قصيرة بيفضل مقروء من فوق */
+    width:100%;
+    max-width:420px;
+    padding:32px 22px 24px;
+    border-radius:26px;
+    background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.02)), #070b13;
+    border:1px solid var(--line);
+    box-shadow:
+      0 46px 90px -38px rgba(0,0,0,.95),
+      0 1px 0 rgba(255,255,255,.06) inset;
+    animation:rise .55s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .card::before{ /* خط إضاءة على الحرف العلوي */
+    content:"";
+    position:absolute; inset:0 0 auto 0; height:1px;
+    border-radius:26px 26px 0 0;
+    background:linear-gradient(90deg, transparent, rgba(94,234,212,.55), rgba(56,189,248,.45), transparent);
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:none; }
+  }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(5px); }
+    60%{ transform:translateX(-3px); }
+    80%{ transform:translateX(2px); }
+  }
+  .card.shake{ animation:shake .38s ease-in-out; }
+
+  /* أيقونة القفل */
+  .lock{
+    width:46px; height:46px; margin:0 auto 16px;
+    border-radius:15px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--accent);
+    background:linear-gradient(160deg, rgba(94,234,212,.16), rgba(56,189,248,.06));
+    border:1px solid rgba(94,234,212,.22);
+    box-shadow:0 0 26px -8px rgba(94,234,212,.5);
+    transition:color .3s, background .3s, border-color .3s, box-shadow .3s;
+  }
+
+  h1{
+    margin:0 0 6px;
+    font-size:23px;
+    line-height:1.4;
+    font-weight:700;
+    text-align:center;
+    letter-spacing:0;
+  }
+  .sub{
+    margin:0 0 24px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+  }
+
+  /* ============================================================
+     فورم الكود
+     ============================================================ */
+  .form{ display:flex; gap:10px; }
+
+  input{
+    flex:1;
+    min-width:0;
+    padding:15px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(2,5,10,.6);
+    color:#fff;
+    font-family:inherit;
+    font-size:18px;
+    text-align:center;
+    letter-spacing:3px;
+    outline:none;
+    transition:border-color .18s, box-shadow .18s, background .18s;
+  }
+  input::placeholder{ color:rgba(255,255,255,.2); letter-spacing:5px; }
+  input:focus{
+    border-color:rgba(94,234,212,.55);
+    background:rgba(2,5,10,.78);
+    box-shadow:0 0 0 3px rgba(94,234,212,.12);
+  }
+
+  button{
+    flex:0 0 auto;
+    min-width:86px;
+    padding:15px 18px;
+    border:0;
+    border-radius:14px;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    color:#03211d;
+    background:linear-gradient(135deg, #5eead4, #38bdf8);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.45) inset,
+      0 12px 26px -14px rgba(56,189,248,.95);
+    transition:transform .12s, filter .18s;
+  }
+  button:active{ transform:scale(.97); }
+  button:hover{ filter:brightness(1.05); }
+
+  .msg{
+    margin-top:14px;
+    text-align:center;
+    font-size:13.5px;
+    line-height:1.7;
+    min-height:22px;
+    transition:color .2s;
+  }
+  .msg.err{ color:var(--err); }
+  .msg.ok{ color:var(--ok); }
+
+  .hint{
+    margin:2px 0 0;
+    text-align:center;
+    font-size:11.5px;
+    color:rgba(142,162,196,.75);
+    line-height:1.7;
+  }
+
+  /* ============================================================
+     الترحيب بعد الكود الصح
+     ============================================================ */
+  .welcome{
+    margin-top:18px;
+    padding:16px;
+    border-radius:16px;
+    text-align:center;
+    background:linear-gradient(160deg, rgba(94,234,212,.10), rgba(56,189,248,.045));
+    border:1px solid rgba(94,234,212,.2);
+    animation:rise .45s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .hello{
+    font-size:15px;
+    color:#a9bcd8;
+    line-height:1.6;
+  }
+  .hello strong{
+    display:inline-block;
+    margin-right:4px;
+    font-size:19px;
+    font-weight:700;
+    color:var(--accent);
+  }
+  .hello-sub{
+    margin-top:6px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+
+  /* ============================================================
+     الدروس
+     ============================================================ */
+  .lessons{ margin-top:22px; animation:rise .5s cubic-bezier(.2,.7,.3,1) both; }
+
+  .lessons-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+    padding:0 2px;
+  }
+  .lessons-head .t{ font-size:13px; font-weight:700; color:#cfdcf5; }
+  .lessons-head .n{
+    padding:3px 9px;
+    border-radius:999px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.08);
+    font-size:11.5px;
+    color:var(--muted);
+  }
+
+  .lesson{
+    position:relative;
+    border-radius:18px;
+    padding:12px;
+    margin-bottom:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.018));
+    border:1px solid rgba(255,255,255,.085);
+    transition:border-color .2s, transform .2s;
+  }
+  .lesson:last-child{ margin-bottom:0; }
+  .lesson:active{ transform:scale(.995); }
+
+  .thumb{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    aspect-ratio:16/9;
+    border-radius:12px;
+    text-decoration:none;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 100% at 72% 0%, rgba(56,189,248,.20), transparent 62%),
+      linear-gradient(150deg, #101a2e, #0a1120 62%, #0d1526);
+    border:1px solid rgba(255,255,255,.07);
+    box-shadow:inset 0 0 70px rgba(56,189,248,.08);
+  }
+  .thumb::before{ /* خطوط قطرية خفيفة */
+    content:"";
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 1px, transparent 1px 15px);
+  }
+  .play{
+    position:relative;
+    width:52px; height:52px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.95);
+    color:#08101d;
+    font-size:16px;
+    padding-right:2px; /* ظبط مثلث التشغيل في نص الدايرة */
+    box-shadow:
+      0 0 0 8px rgba(255,255,255,.055),
+      0 12px 30px -12px rgba(0,0,0,.95);
+  }
+  .badge{
+    position:absolute;
+    top:9px; right:9px;
+    min-width:24px; height:24px;
+    padding:0 7px;
+    border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px;
+    font-weight:700;
+    color:#cfe6ff;
+    background:rgba(4,8,14,.72);
+    border:1px solid rgba(255,255,255,.14);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+  }
+
+  .lesson h3{
+    margin:11px 3px 3px;
+    font-size:14px;
+    font-weight:700;
+    line-height:1.6;
+    color:#dbe7fb;
+  }
+  .lesson .meta{
+    margin:0 3px;
+    font-size:11.5px;
+    color:rgba(142,162,196,.9);
+    line-height:1.6;
+  }
+
+  .foot{
+    margin:20px 0 0;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,.06);
+    text-align:center;
+    font-size:11px;
+    color:rgba(142,162,196,.6);
+    line-height:1.7;
+  }
+
+  .noscript{
+    margin-top:16px;
+    padding:12px;
+    border-radius:12px;
+    text-align:center;
+    font-size:12.5px;
+    line-height:1.7;
+    color:#fecdd3;
+    background:rgba(251,113,133,.1);
+    border:1px solid rgba(251,113,133,.25);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg" aria-hidden="true"></div>
+
+  <!-- رسومات الفيزياء: محاور، زاوية ودرجتها، منحنى جيب، متجه بمركباته، ومعادلتين -->
+  <div class="bgart" aria-hidden="true">
+
+    <!-- محاور إحداثيات -->
+    <svg class="a-axes" width="78" height="78" viewBox="0 0 78 78" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 68H72"/>
+      <path d="M66 65 72 68 66 71"/>
+      <path d="M12 68V10"/>
+      <path d="M9 16 12 10 15 16"/>
+      <path d="M36 65v6M56 65v6M12 46h-5M12 26h-5"/>
+      <text x="70" y="77" font-size="7" fill="currentColor" stroke="none" font-family="Georgia, serif" font-style="italic">x</text>
+      <text x="2" y="13" font-size="7" fill="currentColor" stroke="none" font-family="Georgia, serif" font-style="italic">y</text>
+    </svg>
+
+    <!-- زاوية مع قوس ودرجتها -->
+    <svg class="a-angle" width="84" height="76" viewBox="0 0 84 76" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 66H80"/>
+      <path d="M10 66 61 30"/>
+      <path d="M40 66A30 30 0 0 0 34.6 48.8"/>
+      <text x="43" y="60" font-size="8" fill="currentColor" stroke="none" font-family="Georgia, serif" font-style="italic">&#952;</text>
+    </svg>
+
+    <!-- منحنى جيب -->
+    <svg class="a-sine" width="150" height="44" viewBox="0 0 150 44" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 22H150" stroke-dasharray="3 5"/>
+      <polyline points="0.0 22.0 3.0 19.2 6.0 16.5 9.0 14.0 12.0 11.7 15.0 9.9 18.0 8.4 21.0 7.5 24.0 7.0 27.0 7.1 30.0 7.7 33.0 8.9 36.0 10.4 39.0 12.4 42.0 14.8 45.0 17.4 48.0 20.1 51.0 22.9 54.0 25.7 57.0 28.4 60.0 30.8 63.0 32.9 66.0 34.7 69.0 35.9 72.0 36.7 75.0 37.0 78.0 36.7 81.0 35.9 84.0 34.7 87.0 32.9 90.0 30.8 93.0 28.4 96.0 25.7 99.0 22.9 102.0 20.1 105.0 17.4 108.0 14.8 111.0 12.4 114.0 10.4 117.0 8.9 120.0 7.7 123.0 7.1 126.0 7.0 129.0 7.5 132.0 8.4 135.0 9.9 138.0 11.7 141.0 14.0 144.0 16.5 147.0 19.2 150.0 22.0"/>
+    </svg>
+
+    <!-- متجه بمركباته -->
+    <svg class="a-vector" width="96" height="78" viewBox="0 0 96 78" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 68 78 20"/>
+      <path d="M68 21.5 78 20 73.2 28.9"/>
+      <path d="M78 20V68" stroke-dasharray="3 5"/>
+      <path d="M10 68H78" stroke-dasharray="3 5"/>
+      <text x="38" y="38" font-size="8" fill="currentColor" stroke="none" font-family="Georgia, serif" font-style="italic">v</text>
+    </svg>
+
+    <span class="fx fx-1">F = m &#183; a</span>
+    <span class="fx fx-2">v = &#916;x / &#916;t</span>
+  </div>
+
+  <main class="card" id="card">
+
+    <div class="lock" id="lockIcon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10.5" width="16" height="10.5" rx="3"></rect>
+        <path d="M8 10.5V7.9a4 4 0 0 1 8 0v2.6"></path>
+      </svg>
+    </div>
+
+    <h1>الدكتور في الفيزياء</h1>
+    <p class="sub" id="sub">اكتب الكود اللي خدته من المدرس</p>
+
+    <noscript>
+      <div class="noscript">لازم تفعّل الجافاسكربت في المتصفح عشان الكود يشتغل.</div>
+    </noscript>
+
+    <form class="form" id="loginForm" onsubmit="return submitCode(event)">
+      <input id="code" type="text" maxlength="12" placeholder="····"
+             inputmode="text" autocapitalize="characters" autocomplete="off"
+             spellcheck="false" aria-label="كود الطالب">
+      <button type="submit">دخول</button>
+    </form>
+
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <p class="hint" id="hint">لو الكود مش شغال، كلم المدرس</p>
+
+    <!-- الترحيب — بيظهر بعد الكود الصح -->
+    <div class="welcome" id="welcome" hidden>
+      <div class="hello">أهلاً يا <strong id="studentName"></strong></div>
+      <div class="hello-sub">دروس الشهر مفتوحة ليك</div>
+    </div>
+
+    <!-- ============================================================
+         الدروس
+         ------------------------------------------------------------
+         عايز تضيف درس جديد؟ انسخ الكارت اللي تحت ده كله
+         (من <article class="lesson"> لـ </article> مع التعليق اللي قبله)
+         والصقه تحت آخر كارت، وبعدين غيّر 3 حاجات بس:
+
+           1) العنوان في <h3>
+           2) اللينك في href="..." (لينك اليوتيوب)
+           3) رقم الدرس في <span class="badge">
+
+         وعدد الدروس اللي فوق بيتحسب لوحده من عدد الكروت،
+         مش محتاج تعدّله.
+         ============================================================ -->
+    <section class="lessons" id="lessons" hidden>
+
+      <div class="lessons-head">
+        <span class="t">الدروس</span>
+        <span class="n" id="lessonCount">درس واحد</span>
+      </div>
+
+      <!-- ===== كارت درس — انسخ من هنا ===== -->
+      <article class="lesson">
+        <a class="thumb" href="https://youtu.be/0aT-E7oJEZY" target="_blank" rel="noopener">
+          <span class="badge">1</span>
+          <span class="play">&#9654;</span>
+        </a>
+        <h3>حل النموذج الاسترشادي التالت مع دكتور مصطفى محمود</h3>
+        <p class="meta">فيديو على يوتيوب · بيفتح في تاب جديد</p>
+      </article>
+      <!-- ===== لحد هنا ===== -->
+
+    </section>
+
+    <p class="foot" id="foot">الكود شخصي · متبعتوش لحد تاني</p>
+
+  </main>
+
+<script>
+  /* ============================================================
+     قائمة الطلاب — عدّل هنا وبس
+     ------------------------------------------------------------
+     كل طالب ليه سطر لوحده بالشكل ده:
+
+         { code: "S001", name: "اسم الطالب" },
+
+     • code  = الكود اللي هتبعته للطالب. حروف وأرقام، من غير مسافات.
+     • name  = الاسم اللي هيظهرله في الترحيب بعد ما يكتب الكود.
+     • إضافة طالب = سطر جديد جوه القوسين [ ] اللي تحت.
+     • عايز توقف كود طالب؟ حط // في أول سطره أو امسحه خالص.
+     • الكود مش حساس لحالة الحروف، والمسافات والشرط (-) بتتشال لوحدها،
+       والأرقام العربي (١٢٣) بتتحول لـ (123) — يعني الطالب يقدر يكتب
+       براحته.
+     • الفاصلة (,) بين السطور عادية، وفاصلة زيادة بعد آخر سطر مش مشكلة.
+     ============================================================ */
+  var STUDENTS = [
+
+    /* ↓↓↓ سطر تجريبي — امسحه قبل ما تبعت اللينك للطلاب ↓↓↓ */
+    { code: "1234", name: "طالب تجريبي" },
+    /* ↑↑↑ سطر تجريبي — امسحه قبل ما تبعت اللينك للطلاب ↑↑↑ */
+
+    /* أمثلة للشكل — شيل الـ // من أول السطر واكتب البيانات الحقيقية:
+    // { code: "S001", name: "أحمد محمد" },
+    // { code: "S002", name: "منة الله سامي" },
+    */
+
+  ];
+
+  /* ============================================================
+     من هنا لتحت مش محتاج تلمسه
+     ============================================================ */
+
+  // بيوحّد الكود اللي الطالب كتبه: أرقام عربي → إنجليزي،
+  // يشيل المسافات والشرط، ويحوّل الحروف لكابيتال.
+  function normalize(raw){
+    return String(raw == null ? "" : raw)
+      .replace(/[\u0660-\u0669]/g, function(d){ return String.fromCharCode(d.charCodeAt(0) - 0x0660 + 48); })
+      .replace(/[\u06F0-\u06F9]/g, function(d){ return String.fromCharCode(d.charCodeAt(0) - 0x06F0 + 48); })
+      .replace(/[\s\-_\u200c\u200f\u200e]/g, "")
+      .toUpperCase();
+  }
+
+  // بيدور على الطالب بكوده. لقاه؟ بيرجع بياناته. ملقاهوش؟ بيرجع null.
+  function findStudent(typed){
+    var key = normalize(typed);
+    if (!key) return null;
+    for (var i = 0; i < STUDENTS.length; i++){
+      if (normalize(STUDENTS[i].code) === key) return STUDENTS[i];
+    }
+    return null;
+  }
+
+  var card     = document.getElementById("card");
+  var msg      = document.getElementById("msg");
+  var hint     = document.getElementById("hint");
+  var sub      = document.getElementById("sub");
+  var welcome  = document.getElementById("welcome");
+  var nameEl   = document.getElementById("studentName");
+  var lessons  = document.getElementById("lessons");
+  var form     = document.getElementById("loginForm");
+  var input    = document.getElementById("code");
+  var lockIcon = document.getElementById("lockIcon");
+  var foot     = document.getElementById("foot");
+
+  // عدد الدروس بيتحسب لوحده من عدد الكروت
+  (function countLessons(){
+    var n = lessons.querySelectorAll(".lesson").length;
+    var el = document.getElementById("lessonCount");
+    if (el) el.textContent = (n === 1) ? "درس واحد" : (n + " دروس");
+  })();
+
+  function shake(){
+    card.classList.remove("shake");
+    void card.offsetWidth; // إعادة تشغيل الأنيميشن
+    card.classList.add("shake");
+  }
+
+  function submitCode(e){
+    if (e) e.preventDefault();
+
+    var typed = input.value;
+    var student = findStudent(typed);
+
+    if (!student){
+      // ===== الكود غلط =====
+      msg.className = "msg err";
+      msg.textContent = "الكود غلط. راجع الكود اللي خده منك المدرس وجرب تاني.";
+      welcome.hidden = true;
+      lessons.hidden = true;
+      input.value = "";
+      shake();
+      input.focus();
+      return false;
+    }
+
+    // ===== الكود صح =====
+    msg.className = "msg";
+    msg.textContent = "";
+    nameEl.textContent = student.name;
+    welcome.hidden = false;
+    lessons.hidden = false;
+
+    // بنخفي الفورم بعد الدخول
+    form.style.display = "none";
+    hint.style.display = "none";
+    msg.style.display = "none";
+    sub.textContent = "اختار درس من تحت وابدأ";
+
+    lockIcon.style.color = "var(--ok)";
+    lockIcon.style.borderColor = "rgba(52,211,153,.28)";
+    lockIcon.style.background = "linear-gradient(160deg, rgba(52,211,153,.18), rgba(56,189,248,.05))";
+    lockIcon.style.boxShadow = "0 0 26px -8px rgba(52,211,153,.55)";
+    lockIcon.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5 9.2 17.3 4 12.1"></path></svg>';
+
+    if (foot) foot.textContent = "الكود خاص بـ " + student.name + " · متبعتوش لحد تاني";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return false;
+  }
+
+  // أول ما يبدأ يكتب تاني، رسالة الغلط تتشال
+  input.addEventListener("input", function(){
+    if (msg.classList.contains("err")){
+      msg.className = "msg";
+      msg.textContent = "";
+    }
+  });
+</script>
+</body>
+</html>
