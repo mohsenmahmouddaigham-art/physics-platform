@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الفيزياء</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background: #0b1020;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(56,189,248,.25), transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(168,85,247,.22), transparent 45%);
+    color: #e8eefc;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 420px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px;
+    padding: 28px 22px;
+    backdrop-filter: blur(6px);
+  }
+  h1 { margin: 0 0 4px; font-size: 24px; text-align: center; }
+  .sub { margin: 0 0 24px; text-align: center; color: #93a4c8; font-size: 13px; }
+  .row { display: flex; gap: 10px; }
+  input {
+    flex: 1; padding: 14px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(0,0,0,.35); color: #fff; font-size: 18px;
+    text-align: center; letter-spacing: 4px;
+  }
+  button {
+    padding: 14px 20px; border: 0; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg,#38bdf8,#6366f1);
+    color: #06101f; font-weight: 700; font-size: 15px;
+  }
+  button:active { transform: scale(.97); }
+  .msg { margin-top: 14px; text-align: center; font-size: 14px; min-height: 20px; }
+  .err { color: #fb7185; }
+  .ok { color: #34d399; }
+  .lessons { display: none; margin-top: 22px; }
+  .lesson {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px; padding: 14px; margin-bottom: 14px;
+  }
+  .lesson h3 { margin: 0 0 10px; font-size: 15px; color: #bfd4ff; }
+  .watch {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; aspect-ratio: 16/9; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(56,189,248,.18), rgba(168,85,247,.18));
+    border: 1px solid rgba(255,255,255,.12);
+    color: #dbeafe; font-size: 16px; font-weight: 600; text-decoration: none;
+  }
+  .watch span.play {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255,255,255,.9); color: #0b1020;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>منصة الفيزياء</h1>
+    <p class="sub">اكتب الكود اللي خدته من المدرس</p>
+
+    <div class="row">
+      <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="····">
+      <button onclick="check()">دخول</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <div id="lessons" class="lessons">
+      <div class="lesson">
+        <h3>الدرس الأول: المتجهات</h3>
+        <a class="watch" href="https://www.youtube.com/watch?v=w3BhzYI6zXU" target="_blank"><span class="play">&#9654;</span> شاهد الدرس</a>
+      </div>
+      <div class="lesson">
+        <h3>الدرس الثاني: أساسيات المتجهات</h3>
+        <a class="watch" href="https://www.youtube.com/watch?v=gxpzyj0wX7o" target="_blank"><span class="play">&#9654;</span> شاهد الدرس</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+  var THE_CODE = "1234";
+
+  function check() {
+    var typed = document.getElementById("code").value.trim();
+    var msg = document.getElementById("msg");
+    if (typed === THE_CODE) {
+      msg.className = "msg ok";
+      msg.textContent = "الكود صح، اتفضل الدروس";
+      document.getElementById("lessons").style.display = "block";
+    } else {
+      msg.className = "msg err";
+      msg.textContent = "الكود غلط، جرب تاني";
+      document.getElementById("lessons").style.display = "none";
+    }
+  }
+</script>
+</body>
+</html>
