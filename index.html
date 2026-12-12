@@ -286,54 +286,61 @@
   .lesson:last-child{ margin-bottom:0; }
   .lesson:active{ transform:scale(.995); }
 
-  .thumb{
+  .player{
     position:relative;
-    display:flex;
-    align-items:center;
-    justify-content:center;
     width:100%;
     aspect-ratio:16/9;
     border-radius:12px;
-    text-decoration:none;
     overflow:hidden;
-    background:
-      radial-gradient(120% 100% at 72% 0%, rgba(56,189,248,.20), transparent 62%),
-      linear-gradient(150deg, #101a2e, #0a1120 62%, #0d1526);
-    border:1px solid rgba(255,255,255,.07);
-    box-shadow:inset 0 0 70px rgba(56,189,248,.08);
+    background:#000;
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 0 70px rgba(56,189,248,.06);
   }
-  .thumb::before{ /* خطوط قطرية خفيفة */
-    content:"";
+  .player iframe{
     position:absolute; inset:0;
-    background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 1px, transparent 1px 15px);
+    width:100%; height:100%;
+    border:0; display:block;
   }
-  .play{
-    position:relative;
-    width:52px; height:52px;
-    border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    background:rgba(255,255,255,.95);
-    color:#08101d;
-    font-size:16px;
-    padding-right:2px; /* ظبط مثلث التشغيل في نص الدايرة */
-    box-shadow:
-      0 0 0 8px rgba(255,255,255,.055),
-      0 12px 30px -12px rgba(0,0,0,.95);
-  }
-  .badge{
+
+  /* العلامة المائية: اسم الطالب وكوده على الفيديو — مش بتعطّل أي ضغطة */
+  .wm{
     position:absolute;
-    top:9px; right:9px;
-    min-width:24px; height:24px;
-    padding:0 7px;
-    border-radius:8px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:12px;
+    left:9px; bottom:42px;
+    z-index:2;
+    pointer-events:none;
+    user-select:none;
+    -webkit-user-select:none;
+    max-width:72%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:10px;
+    line-height:1.5;
+    color:rgba(255,255,255,.62);
+    background:rgba(4,8,14,.42);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:6px;
+    padding:3px 7px;
+    -webkit-backdrop-filter:blur(3px);
+    backdrop-filter:blur(3px);
+    opacity:0;
+    transition:opacity .45s;
+  }
+  .wm.show{ opacity:1; }
+
+  .num{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:20px; height:20px;
+    margin-inline-end:6px;
+    border-radius:6px;
+    font-size:11px;
     font-weight:700;
-    color:#cfe6ff;
-    background:rgba(4,8,14,.72);
-    border:1px solid rgba(255,255,255,.14);
-    -webkit-backdrop-filter:blur(6px);
-    backdrop-filter:blur(6px);
+    color:var(--accent);
+    background:rgba(94,234,212,.13);
+    border:1px solid rgba(94,234,212,.22);
+    vertical-align:1px;
   }
 
   .lesson h3{
@@ -348,6 +355,11 @@
     font-size:11.5px;
     color:rgba(142,162,196,.9);
     line-height:1.6;
+  }
+  .lesson .meta a{
+    color:rgba(142,162,196,.9);
+    text-decoration:none;
+    border-bottom:1px dotted rgba(142,162,196,.45);
   }
 
   .foot{
@@ -462,8 +474,9 @@
          والصقه تحت آخر كارت، وبعدين غيّر 3 حاجات بس:
 
            1) العنوان في <h3>
-           2) اللينك في href="..." (لينك اليوتيوب)
-           3) رقم الدرس في <span class="badge">
+           2) رقم الفيديو في data-src (الجزء اللي بعد /embed/)
+              وكمان في اللينك اللي تحت الكارت
+           3) رقم الدرس في <span class="num">
 
          وعدد الدروس اللي فوق بيتحسب لوحده من عدد الكروت،
          مش محتاج تعدّله.
@@ -477,12 +490,16 @@
 
       <!-- ===== كارت درس — انسخ من هنا ===== -->
       <article class="lesson">
-        <a class="thumb" href="https://youtu.be/0aT-E7oJEZY" target="_blank" rel="noopener">
-          <span class="badge">1</span>
-          <span class="play">&#9654;</span>
-        </a>
-        <h3>حل النموذج الاسترشادي التالت مع دكتور مصطفى محمود</h3>
-        <p class="meta">فيديو على يوتيوب · بيفتح في تاب جديد</p>
+        <div class="player">
+          <iframe id="ytPlayer"
+                  data-src="https://www.youtube.com/embed/0aT-E7oJEZY?rel=0&amp;modestbranding=1&amp;playsinline=1"
+                  title="حل النموذج الاسترشادي التالت مع دكتور مصطفى محمود"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div class="wm" id="wm" aria-hidden="true"></div>
+        </div>
+        <h3><span class="num">1</span>حل النموذج الاسترشادي التالت مع دكتور مصطفى محمود</h3>
+        <p class="meta"><a href="https://youtu.be/0aT-E7oJEZY" target="_blank" rel="noopener">لو الفيديو مش شغال، افتحه على يوتيوب</a></p>
       </article>
       <!-- ===== لحد هنا ===== -->
 
@@ -609,6 +626,16 @@
     lockIcon.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5 9.2 17.3 4 12.1"></path></svg>';
 
     if (foot) foot.textContent = "الكود خاص بـ " + student.name + " · متبعتوش لحد تاني";
+
+    // بنحمّل الفيديو دلوقتي بس (مش قبل الكود)، وبنسيب اسم الطالب وكوده عليه
+    var player = document.getElementById("ytPlayer");
+    if (player && !player.getAttribute("src")) player.src = player.getAttribute("data-src");
+
+    var wm = document.getElementById("wm");
+    if (wm){
+      wm.textContent = student.name + " · " + student.code;
+      wm.classList.add("show");
+    }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
     return false;
