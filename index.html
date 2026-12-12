@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+v<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -292,21 +292,125 @@
     aspect-ratio:16/9;
     border-radius:12px;
     overflow:hidden;
-    background:#000;
+    background:#04060b;
     border:1px solid rgba(255,255,255,.08);
-    box-shadow:inset 0 0 70px rgba(56,189,248,.06);
+    isolation:isolate;
   }
-  .player iframe{
+  .player:fullscreen,
+  .player:-webkit-full-screen{
+    width:100vw; height:100vh;
+    aspect-ratio:auto;
+    border-radius:0; border:0;
+    background:#000;
+  }
+  .yt-host{ position:absolute; inset:0; z-index:1; }
+  .yt-host iframe{
     position:absolute; inset:0;
     width:100%; height:100%;
     border:0; display:block;
+    pointer-events:none;
   }
 
-  /* العلامة المائية: اسم الطالب وكوده على الفيديو — مش بتعطّل أي ضغطة */
+  .cover{
+    position:absolute; inset:0; z-index:5;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px;
+    background:
+      radial-gradient(90% 90% at 50% 38%, rgba(56,189,248,.11), transparent 62%),
+      linear-gradient(160deg, #0b1424 0%, #070d18 55%, #05090f 100%);
+    cursor:pointer;
+    transition:opacity .35s ease;
+  }
+  .cover.hide{ opacity:0; pointer-events:none; }
+  .bigplay{
+    width:54px; height:54px; min-width:0; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:0; cursor:pointer; padding:0;
+    background:linear-gradient(135deg,#5eead4,#38bdf8);
+    color:#04211d;
+    box-shadow:0 12px 30px -12px rgba(56,189,248,.9), 0 0 0 8px rgba(94,234,212,.08);
+  }
+  .bigplay svg{ width:22px; height:22px; margin-left:2px; }
+  .cover-cap{ font-size:11.5px; color:rgba(169,188,216,.92); }
+
+  .endcard{
+    position:absolute; inset:0; z-index:6;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    background:linear-gradient(160deg,#0b1424,#060a12);
+    text-align:center; padding:14px;
+  }
+  .endcard[hidden]{ display:none; }
+  .end-title{ font-size:13px; font-weight:700; color:#dbe7fb; }
+  .endbtn{
+    border:1px solid rgba(94,234,212,.3);
+    background:rgba(94,234,212,.12);
+    color:#bdf3e9;
+    font-family:inherit; font-size:12px; font-weight:700;
+    padding:9px 16px; border-radius:10px; cursor:pointer;
+  }
+
+  .hit{
+    position:absolute; inset:0; z-index:3;
+    background:transparent; cursor:pointer;
+  }
+
+  .bar{
+    position:absolute; left:0; right:0; bottom:0; z-index:4;
+    direction:ltr;
+    display:flex; align-items:center; gap:6px;
+    padding:5px 7px 6px;
+    background:linear-gradient(180deg, rgba(4,8,14,0) 0%, rgba(4,8,14,.78) 36%, #05080f 100%);
+  }
+  .bar .icon{
+    flex:0 0 26px;
+    min-width:0;            /* عشان قاعدة الزرار الكبير (min-width:86px) متأثرش عليه */
+    width:26px; height:26px; padding:0;
+    box-shadow:none;
+    display:flex; align-items:center; justify-content:center;
+    border:0; border-radius:8px;
+    background:transparent; color:#e9f0fb;
+    cursor:pointer;
+  }
+  .bar .icon:active{ background:rgba(255,255,255,.14); }
+  .bar .icon svg{ width:15px; height:15px; display:block; }
+  .bar .icon svg[hidden]{ display:none; }
+
+  .track{
+    position:relative;
+    flex:1 1 auto; min-width:0;
+    height:22px;
+    display:flex; align-items:center;
+    cursor:pointer;
+    touch-action:none;
+  }
+  .track .rail{
+    position:absolute; left:0; right:0; top:50%; margin-top:-1.5px;
+    height:3px; border-radius:2px;
+    background:rgba(255,255,255,.24);
+  }
+  .track .fill{
+    position:absolute; left:0; top:50%; margin-top:-1.5px;
+    height:3px; width:0%; border-radius:2px;
+    background:linear-gradient(90deg,#5eead4,#38bdf8);
+  }
+  .track .knob{
+    position:absolute; left:0; top:50%;
+    width:10px; height:10px; margin:-5px 0 0 -5px;
+    border-radius:50%; background:#fff;
+    box-shadow:0 0 0 3px rgba(94,234,212,.22);
+  }
+  .time{
+    flex:0 0 auto;
+    font-size:9.5px;
+    line-height:1;
+    color:rgba(233,240,251,.88);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+
   .wm{
     position:absolute;
-    left:9px; bottom:42px;
-    z-index:2;
+    left:9px; bottom:44px;
+    z-index:10;
     pointer-events:none;
     user-select:none;
     -webkit-user-select:none;
@@ -490,16 +594,46 @@
 
       <!-- ===== كارت درس — انسخ من هنا ===== -->
       <article class="lesson">
-        <div class="player">
-          <iframe id="ytPlayer"
-                  data-src="https://www.youtube.com/embed/0aT-E7oJEZY?rel=0&amp;modestbranding=1&amp;playsinline=1"
-                  title="حل النموذج الاسترشادي التالت مع دكتور مصطفى محمود"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="player" id="playerBox">
+          <div class="yt-host"><div id="ytPlayerTarget"></div></div>
+
+          <!-- الغطاء: بيغطي بوستر يوتيوب وأي حاجة بتاعته قبل أول تشغيل -->
+          <div class="cover" id="cover">
+            <button class="bigplay" id="bigPlay" type="button" aria-label="تشغيل الدرس">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </button>
+            <div class="cover-cap" id="coverCap">اضغط عشان تبدأ الدرس</div>
+          </div>
+
+          <!-- شاشة النهاية بتاعتنا، بتغطي شاشة نهاية يوتيوب -->
+          <div class="endcard" id="endcard" hidden>
+            <div class="end-title">خلص الدرس</div>
+            <button class="endbtn" id="replayBtn" type="button">تاني من الأول</button>
+          </div>
+
+          <div class="hit" id="hit" aria-hidden="true"></div>
+
           <div class="wm" id="wm" aria-hidden="true"></div>
+
+          <div class="bar" id="bar">
+            <button class="icon" id="playBtn" type="button" aria-label="تشغيل">
+              <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+            </button>
+            <div class="track" id="track" role="slider" aria-label="شريط التقديم" tabindex="0">
+              <div class="rail"></div>
+              <div class="fill" id="fill"></div>
+              <div class="knob" id="knob"></div>
+            </div>
+            <span class="time" id="time">0:00 / 0:00</span>
+            <button class="icon" id="fsBtn" type="button" aria-label="ملء الشاشة">
+              <svg id="icoFs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg>
+              <svg id="icoFsExit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M9 4v5H4M15 20v-5h5M15 4v5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
         </div>
         <h3><span class="num">1</span>حل النموذج الاسترشادي التالت مع دكتور مصطفى محمود</h3>
-        <p class="meta"><a href="https://youtu.be/0aT-E7oJEZY" target="_blank" rel="noopener">لو الفيديو مش شغال، افتحه على يوتيوب</a></p>
+        <p class="meta">لو الفيديو مش شغال، كلم المدرس</p>
       </article>
       <!-- ===== لحد هنا ===== -->
 
@@ -627,15 +761,13 @@
 
     if (foot) foot.textContent = "الكود خاص بـ " + student.name + " · متبعتوش لحد تاني";
 
-    // بنحمّل الفيديو دلوقتي بس (مش قبل الكود)، وبنسيب اسم الطالب وكوده عليه
-    var player = document.getElementById("ytPlayer");
-    if (player && !player.getAttribute("src")) player.src = player.getAttribute("data-src");
-
+    // بنحمّل المشغل دلوقتي بس (مش قبل الكود)، وبنسيب اسم الطالب وكوده عليه
     var wm = document.getElementById("wm");
     if (wm){
       wm.textContent = student.name + " · " + student.code;
       wm.classList.add("show");
     }
+    startPlayer();
 
     window.scrollTo({ top: 0, behavior: "smooth" });
     return false;
@@ -648,6 +780,229 @@
       msg.textContent = "";
     }
   });
+
+  /* ============================================================
+     المشغل — يوتيوب مستخبي بالكامل
+     ------------------------------------------------------------
+     • كنترولز يوتيوب مقفولة (controls=0) والمشغل نفسه مايستقبلش
+       أي لمسة (pointer-events:none)، فمايظهرش لا لوجو ولا عنوان
+       ولا زرار شير ولا "Watch on YouTube".
+     • كل الأدوات اللي تحت بتاعتنا: تشغيل/إيقاف، شريط تقديم بيتسحب،
+       الوقت، وملء الشاشة (بتاعنا إحنا، مش بتاع يوتيوب).
+     ============================================================ */
+  var VIDEO_ID = "0aT-E7oJEZY";
+
+  var vp = null, ytReady = false, playing = false, duration = 0;
+  var dragging = false, raf = null, wantAutoplay = false;
+
+  var coverEl   = document.getElementById("cover");
+  var coverCap  = document.getElementById("coverCap");
+  var endcard   = document.getElementById("endcard");
+  var playerBox = document.getElementById("playerBox");
+  var playBtn   = document.getElementById("playBtn");
+  var icoPlay   = document.getElementById("icoPlay");
+  var icoPause  = document.getElementById("icoPause");
+  var track     = document.getElementById("track");
+  var fillEl    = document.getElementById("fill");
+  var knob      = document.getElementById("knob");
+  var timeEl    = document.getElementById("time");
+  var fsBtn     = document.getElementById("fsBtn");
+  var icoFs     = document.getElementById("icoFs");
+  var icoFsExit = document.getElementById("icoFsExit");
+  var hitEl     = document.getElementById("hit");
+  var bigPlay   = document.getElementById("bigPlay");
+  var replayBtn = document.getElementById("replayBtn");
+
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+
+  function fmt(sec){
+    sec = Math.max(0, Math.floor(sec || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h ? (h + ":" + pad2(m) + ":" + pad2(s)) : (m + ":" + pad2(s));
+  }
+
+  function paint(t, d){
+    var pct = (d > 0) ? Math.max(0, Math.min(1, t / d)) : 0;
+    fillEl.style.width = (pct * 100) + "%";
+    knob.style.left = (pct * 100) + "%";
+    timeEl.textContent = fmt(t) + " / " + fmt(d);
+    track.setAttribute("aria-valuetext", fmt(t) + " من " + fmt(d));
+  }
+
+  function setIcons(){
+    icoPlay.hidden = playing;
+    icoPause.hidden = !playing;
+    playBtn.setAttribute("aria-label", playing ? "إيقاف مؤقت" : "تشغيل");
+  }
+
+  function loadApi(){
+    if (document.getElementById("ytApi")) return;
+    var sc = document.createElement("script");
+    sc.id = "ytApi";
+    sc.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(sc);
+  }
+
+  function onYouTubeIframeAPIReady(){
+    if (!vp) createPlayer();
+  }
+
+  function startPlayer(){
+    if (vp) return;
+    if (window.YT && window.YT.Player){ createPlayer(); return; }
+    loadApi();
+    setTimeout(function(){
+      if (!vp) coverCap.textContent = "الفيديو مش شغال دلوقتي، كلم المدرس";
+    }, 9000);
+  }
+
+  function createPlayer(){
+    if (vp || !window.YT || !window.YT.Player) return;
+    vp = new YT.Player("ytPlayerTarget", {
+      width: "100%",
+      height: "100%",
+      videoId: VIDEO_ID,
+      playerVars: {
+        controls: 0,
+        modestbranding: 1,
+        rel: 0,
+        iv_load_policy: 3,
+        fs: 0,
+        disablekb: 1,
+        playsinline: 1,
+        cc_load_policy: 0,
+        origin: location.origin
+      },
+      events: {
+        onReady: function(e){
+          ytReady = true;
+          duration = e.target.getDuration() || 0;
+          paint(0, duration);
+          if (wantAutoplay){ wantAutoplay = false; e.target.playVideo(); }
+        },
+        onStateChange: function(e){
+          var st = e.data;
+          if (st === 1){
+            playing = true; setIcons();
+            coverEl.classList.add("hide");
+            endcard.hidden = true;
+            tick();
+          } else if (st === 2){
+            playing = false; setIcons(); stopTick();
+          } else if (st === 0){
+            playing = false; setIcons(); stopTick();
+            paint(duration, duration);
+            endcard.hidden = false;
+          }
+        },
+        onError: function(){
+          coverEl.classList.remove("hide");
+          coverCap.textContent = "الفيديو مش شغال دلوقتي، كلم المدرس";
+        }
+      }
+    });
+  }
+
+  function tick(){
+    stopTick();
+    function loop(){
+      if (!playing || !vp || !vp.getCurrentTime) return;
+      var t = vp.getCurrentTime() || 0;
+      var d = vp.getDuration() || duration || 0;
+      duration = d;
+      if (!dragging) paint(t, d);
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  function stopTick(){
+    if (raf){ cancelAnimationFrame(raf); raf = null; }
+  }
+
+  function togglePlay(){
+    if (!vp || !ytReady){ wantAutoplay = true; startPlayer(); return; }
+    if (playing) vp.pauseVideo();
+    else vp.playVideo();
+  }
+
+  function seekRatio(r){
+    var d = (vp && vp.getDuration) ? (vp.getDuration() || duration) : duration;
+    if (!d) return;
+    paint(r * d, d);
+    if (vp && vp.seekTo) vp.seekTo(r * d, true);
+  }
+
+  function ratioAt(clientX){
+    var rect = track.getBoundingClientRect();
+    if (!rect.width) return 0;
+    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  }
+
+  function previewAt(clientX){
+    var d = (vp && vp.getDuration) ? (vp.getDuration() || duration) : duration;
+    if (d > 0) paint(ratioAt(clientX) * d, d);
+  }
+
+  track.addEventListener("pointerdown", function(e){
+    dragging = true;
+    try { track.setPointerCapture(e.pointerId); } catch (err) {}
+    previewAt(e.clientX);
+    e.preventDefault();
+  });
+  track.addEventListener("pointermove", function(e){
+    if (dragging) previewAt(e.clientX);
+  });
+  track.addEventListener("pointerup", function(e){
+    if (!dragging) return;
+    dragging = false;
+    seekRatio(ratioAt(e.clientX));
+  });
+  track.addEventListener("pointercancel", function(){ dragging = false; });
+
+  track.addEventListener("keydown", function(e){
+    if (!vp || !vp.getCurrentTime) return;
+    var t = vp.getCurrentTime() || 0;
+    if (e.key === "ArrowLeft"){ seekRatio(Math.max(0, (t - 5) / (duration || 1))); e.preventDefault(); }
+    if (e.key === "ArrowRight"){ seekRatio(Math.min(1, (t + 5) / (duration || 1))); e.preventDefault(); }
+  });
+
+  bigPlay.addEventListener("click", function(e){ e.stopPropagation(); togglePlay(); });
+  coverEl.addEventListener("click", togglePlay);
+  hitEl.addEventListener("click", togglePlay);
+  playBtn.addEventListener("click", togglePlay);
+  replayBtn.addEventListener("click", function(){
+    endcard.hidden = true;
+    if (vp && vp.seekTo) vp.seekTo(0, true);
+    if (vp && vp.playVideo) vp.playVideo();
+  });
+
+  /* ملء الشاشة بتاعنا: بيكبّر حاوية المشغل، فأدواتنا والعلامة
+     المائية بيفضلوا باينين، وملء الشاشة بتاع يوتيوب مقفول (fs=0) */
+  function fsElement(){
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function setFsIcon(){
+    var on = !!fsElement();
+    icoFs.hidden = on;
+    icoFsExit.hidden = !on;
+    fsBtn.setAttribute("aria-label", on ? "خروج من ملء الشاشة" : "ملء الشاشة");
+  }
+  fsBtn.addEventListener("click", function(){
+    if (fsElement()){
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      var req = playerBox.requestFullscreen || playerBox.webkitRequestFullscreen;
+      if (req) req.call(playerBox);
+    }
+  });
+  document.addEventListener("fullscreenchange", setFsIcon);
+  document.addEventListener("webkitfullscreenchange", setFsIcon);
+
+  setIcons();
+  paint(0, 0);
+
 </script>
 </body>
 </html>
