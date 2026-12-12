@@ -303,10 +303,74 @@
     border-radius:0; border:0;
     background:#000;
   }
+
+  /* ملء الشاشة بتاعنا من غير Fullscreen API — بيشتغل على آيفون كمان.
+     بنحوّل المشغل لطبقة فوق الصفحة كلها بمقاس الشاشة. */
+  .player.fs-mode{
+    position:fixed;
+    top:0; right:0; bottom:0; left:0;
+    width:100vw; height:100vh; height:100dvh;
+    max-height:100dvh;
+    aspect-ratio:auto;
+    margin:0; padding:0;
+    border:0; border-radius:0;
+    background:#000;
+    z-index:2147483000;
+  }
+  html.fs-lock, html.fs-lock body{ overflow:hidden !important; }
+  /* الكارت واللستة فيهم أنيميشن بيسيب transform، وده بيخلي
+     position:fixed يتحسب جوه الكارت مش جوه الشاشة — فبنشيله وقت التكبير */
+  html.fs-lock .card,
+  html.fs-lock .lessons,
+  html.fs-lock .lesson,
+  html.fs-lock .lesson:active{
+    transform:none !important;
+    animation:none !important;
+  }
+
+  /* شرايط بتغطي أدوات يوتيوب. بتظهر بس في المساحة السودة اللي فوق
+     وتحت الفيديو، فمش بتقص أي جزء من الصورة نفسها. */
+  .mask{
+    position:absolute; left:0; right:0; height:0;
+    background:#000; z-index:2;
+    display:none; pointer-events:none;
+  }
+  .player.fs-mode .mask{ display:block; }
+  .mask-top{ top:0; }
+  .mask-bot{ bottom:0; }
+
+  /* في التكبير لازم زرار الخروج يفضل متاح حتى لو الفيديو خلص
+     أو الغطاء لسه باين، فالشرايط بتيجي فوق الاتنين */
+  .player.fs-mode .bar{ z-index:7; }
+  /* في التكبير بنخلي مساحة الفيديو نفسها 16:9 بالظبط ووسط الشاشة،
+     فالشاشة اللي مش 16:9 (زي الموبايل بالعرض) بتاخد سواد حوالين الفيديو
+     بدل ما تقص جنب الصورة */
+  .player.fs-mode::before{ display:none; }
+  .player.fs-mode .yt-host{
+    left:50%; top:50%; right:auto; bottom:auto;
+    transform:translate(-50%,-50%);
+    width:min(100vw, 177.7778vh);
+    height:min(56.25vw, 100vh);
+  }
+  .player.fs-mode .yt-host{
+    width:min(100vw, 177.7778dvh);
+    height:min(56.25vw, 100dvh);
+  }
+  /* ارتفاع المشغل بيتحسب من عرضه بنسبة 16:9 بالطريقتين:
+     aspect-ratio، وكمان عنصر وهمي بيضمن النسبة على أي متصفح */
+  .player::before{
+    content:"";
+    display:block;
+    width:100%;
+    padding-top:56.25%;
+  }
+
   .yt-host{ position:absolute; inset:0; z-index:1; }
+  /* مهم: يوتيوب أحياناً بيحط مقاس بالبكسل على الـ iframe بعد ما يشتغل،
+     فبيبقى أعرض من المشغل والفيديو يتزحزح. إحنا بنجبره على 100% دايماً */
   .yt-host iframe{
-    position:absolute; inset:0;
-    width:100%; height:100%;
+    position:absolute; left:0 !important; top:0 !important;
+    width:100% !important; height:100% !important;
     border:0; display:block;
     pointer-events:none;
   }
@@ -596,6 +660,8 @@
       <article class="lesson">
         <div class="player" id="playerBox">
           <div class="yt-host"><div id="ytPlayerTarget"></div></div>
+          <div class="mask mask-top" id="maskTop" aria-hidden="true"></div>
+          <div class="mask mask-bot" id="maskBot" aria-hidden="true"></div>
 
           <!-- الغطاء: بيغطي بوستر يوتيوب وأي حاجة بتاعته قبل أول تشغيل -->
           <div class="cover" id="cover">
@@ -977,28 +1043,74 @@
     if (vp && vp.playVideo) vp.playVideo();
   });
 
-  /* ملء الشاشة بتاعنا: بيكبّر حاوية المشغل، فأدواتنا والعلامة
-     المائية بيفضلوا باينين، وملء الشاشة بتاع يوتيوب مقفول (fs=0) */
+  /* ملء الشاشة بتاعنا: كلاس CSS مش Fullscreen API، عشان يشتغل على
+     آيفون كمان. لو الـ API موجود بنستدعيه كمان، بس الكلاس هو اللي شغال دايماً. */
+  var maskTop = document.getElementById("maskTop");
+  var maskBot = document.getElementById("maskBot");
+  var fsMode  = false;
+
   function fsElement(){
     return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
-  function setFsIcon(){
-    var on = !!fsElement();
-    icoFs.hidden = on;
-    icoFsExit.hidden = !on;
-    fsBtn.setAttribute("aria-label", on ? "خروج من ملء الشاشة" : "ملء الشاشة");
+
+  /* الشرايط بتتحسب على مقاس الفيديو (16:9): لو فيه مساحة سودة فوق وتحت
+     زي الموبايل بالطول، بنغطي منها. لو الفيديو مالي الشاشة بالعرض،
+     بنقفلها عشان منقصّش من الصورة. */
+  function paintMasks(){
+    if (!fsMode){
+      maskTop.style.height = "0px";
+      maskBot.style.height = "0px";
+      return;
+    }
+    var host = playerBox.querySelector(".yt-host");
+    var w = (host && host.clientWidth)  || playerBox.clientWidth  || window.innerWidth;
+    var h = (host && host.clientHeight) || playerBox.clientHeight || window.innerHeight;
+    var videoH = w * 9 / 16;
+    var letter = Math.max(0, (h - videoH) / 2);
+    var strip  = Math.min(letter, 64);
+    maskTop.style.height = strip + "px";
+    maskBot.style.height = strip + "px";
   }
+
+  function setFsState(on){
+    fsMode = !!on;
+    playerBox.classList.toggle("fs-mode", fsMode);
+    document.documentElement.classList.toggle("fs-lock", fsMode);
+    icoFs.hidden = fsMode;
+    icoFsExit.hidden = !fsMode;
+    fsBtn.setAttribute("aria-label", fsMode ? "خروج من ملء الشاشة" : "ملء الشاشة");
+    paintMasks();
+    setTimeout(paintMasks, 150);
+  }
+
   fsBtn.addEventListener("click", function(){
-    if (fsElement()){
-      if (document.exitFullscreen) document.exitFullscreen();
-      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-    } else {
-      var req = playerBox.requestFullscreen || playerBox.webkitRequestFullscreen;
-      if (req) req.call(playerBox);
+    if (fsMode){
+      setFsState(false);
+      if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen();
+      else if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
+      return;
+    }
+    setFsState(true);
+    var req = playerBox.requestFullscreen || playerBox.webkitRequestFullscreen;
+    if (req){
+      try {
+        var pr = req.call(playerBox);
+        if (pr && pr.catch) pr.catch(function(){});
+      } catch (e) {}
     }
   });
-  document.addEventListener("fullscreenchange", setFsIcon);
-  document.addEventListener("webkitfullscreenchange", setFsIcon);
+
+  /* خروج بمفتاح Esc أو بزر الرجوع في المتصفح */
+  function syncFs(){
+    if (!fsElement() && fsMode) setFsState(false);
+  }
+  document.addEventListener("fullscreenchange", syncFs);
+  document.addEventListener("webkitfullscreenchange", syncFs);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && fsMode) setFsState(false);
+  });
+  window.addEventListener("resize", paintMasks);
+  window.addEventListener("orientationchange", function(){ setTimeout(paintMasks, 260); });
 
   setIcons();
   paint(0, 0);
